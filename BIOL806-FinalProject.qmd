@@ -39,10 +39,65 @@ All analyses were performed using R stastical software (v.4.5.3; R Core Team 202
 
 ### Results
 
+```{r, packages, include=FALSE}
+library(waves)
+library(tidyverse)
+library(flextable)
+```
+
+```{r, data cleaning, include = FALSE}
+training_spectral <- read.csv("C:/Users/mesch/OneDrive - USNH/262AcHCF2/OP 262HCF2Fruit/Raw data/inno_spectra_F4_60_77_47_12_3D_spectral_file_HCF2Fruit.csv") #spectral data file
+training_spectral_new <- training_spectral %>%
+  rename("observationUnitDbId" = sample_name)
+  
+  
+training_DM <- read.csv("C:/Users/mesch/OneDrive - USNH/262AcHCF2/OP 262HCF2Fruit/Raw data/percent DM/262HCF2Fruit_pDM.csv") #percent DM data file
+
+training_DF <- training_spectral_new %>%
+  left_join(training_DM, by = 'observationUnitDbId')
+
+
+head(training_DF) #check that spectral columns have "X" prefix 
+
+#change column names to fit model pipeline, select important columns, remove NAs
+training_clean <- training_DF %>%
+  rename(unique.id = observationUnitDbId, 
+         reference = percent.dry.matter.....UNH_01.0001020) %>%
+  select(unique.id, X901.0203:X1700.8391, reference) %>%
+  drop_na()
+  
+head(training_clean)
 
 
 
+prediction_DM <- read.csv("C:/Users/mesch/OneDrive - USNH/262AcHCF2/SP 262HCF2/Raw Data/Percent DM/262HCF2_pDM.csv")
+prediction_spectra <- read.csv("C:/Users/mesch/OneDrive - USNH/262AcHCF2/SP 262HCF2/Raw Data/2026-10-14-10-16-57_262HCF2_innospectra/262HCF2/Innospectra/inno_spectra_F4_60_77_47_12_3D_spectral_file.csv")
 
+
+prediction_DM_clean <- prediction_DM %>%
+  rename(unique.id = observationUnitDbId, 
+         reference = percent.dry.matter.....UNH_01.0001020)
+prediction_spectra_clean <-  prediction_spectra %>%
+  rename(unique.id = sample_name) %>%
+  select(unique.id, X901.0203:X1700.8391)
+
+prediction_clean <- prediction_DM_clean %>%
+  left_join(prediction_spectra_clean, by = 'unique.id')%>%
+  drop_na()
+
+```
+
+```{r, plot spectra, echo=FALSE}
+#| label: fig-untreated-spectra
+#| fig-cap: "Plotted spectral curves of 50 samples measured at wavelengths 900-1,700 nm."
+
+plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
+             num.col.before.spectra = 1, 
+             detect.outliers = FALSE, 
+             color = '#EB8602')+
+  theme_bw()
+
+```
 
 ### Discussion
 
