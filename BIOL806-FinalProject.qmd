@@ -11,11 +11,11 @@ editor_options:
 
 ### Introduction
 
-The family Cucurbitaceae is an agronomically important class of crops that includes cucumber (Cucumis sativus), melon (Cucumis melo), watermelon (Citrullus lanatus), and pumpkins/squash (Cucurbita spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species Cucurbita pepo, Cucurbita moschata, and Cucurbita maxima. C. pepo includes highly cultivated subspecies. C. pepo subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas C. pepo subsp. ovifera describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2010).
+The family Cucurbitaceae is an agronomically important class of crops that includes cucumber (Cucumis sativus), melon (Cucumis melo), watermelon (Citrullus lanatus), and pumpkins/squash (Cucurbita spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species Cucurbita pepo, Cucurbita moschata, and Cucurbita maxima. C. pepo includes highly cultivated subspecies. C. pepo subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas C. pepo subsp. ovifera describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2004).
 
-Due to vining growth habit, dense canopy, and large fruit size, Cucurbit crops require significant space and labor for production and breeding efforts (Loy 2010). Obtaining phenotypic data for conventional breeding programs is often time-consuming, laborious, and expensive for these reasons, resulting in slow rates of genetic gain. Modernized breeding program have incorporated nonconventional breeding methods, such as marker-assisted selection (MAS) and quantitative trait loci (QTL) mapping, to increase selection efficiency; however, phenotypic measurements remain a bottleneck in this process (Shafiin et al. 2020).
+Due to vining growth habit, dense canopy, and large fruit size, Cucurbit crops require significant space and labor for production and breeding efforts (Loy 2004). Obtaining phenotypic data for conventional breeding programs is often time-consuming, laborious, and expensive for these reasons, resulting in slow rates of genetic gain. Modernized breeding program have incorporated nonconventional breeding methods, such as marker-assisted selection (MAS) and quantitative trait loci (QTL) mapping, to increase selection efficiency; however, phenotypic measurements remain a bottleneck in this process (Shafiin et al. 2020).
 
-Measuring fruit quality traits in squash require invasive and time-consuming methods to collect data on percent dry matter, total soluble solids (°brix), pigment concentration, and other chemical attributes, but recent studies have began using spectroscopic methods, such as near-infrared spectroscopy (NIRS), to predict these parameters in a more efficient, less invasive manner (Blanco-Diaz et al. 2014). NIRS measures the absorption of NIR radiation by molecules, typically through measurements of reflectance, transmission, or transflectance (InnoSpectra Corporation). When used to assess the properties of food materials, however, the applied light interacts with the matter due to the physical properties of the fruit flesh, introducing light-scattering that interferes the recorded spectrum. The presence of scattering, in turn, may affect the capabilities of predictive modeling, resulting in lower prediction accuracy. For these reasons, it is common practice to correct for these effects in data pre-processing, of which several methods are available (Mishra et al. 2020).
+Measuring fruit quality traits in squash require invasive and time-consuming methods to collect data on percent dry matter, total soluble solids (°brix), pigment concentration, and other chemical attributes, but recent studies have began using spectroscopic methods, such as near-infrared spectroscopy (NIRS), to predict these parameters in a more efficient, less invasive manner (Martínez-Valdivieso et al. 2014). NIRS measures the absorption of NIR radiation by molecules, typically through measurements of reflectance, transmission, or transflectance (InnoSpectra Corporation). When used to assess the properties of food materials, however, the applied light interacts with the matter due to the physical properties of the fruit flesh, introducing light-scattering that interferes the recorded spectrum. The presence of scattering, in turn, may affect the capabilities of predictive modeling, resulting in lower prediction accuracy. For these reasons, it is common practice to correct for these effects in data pre-processing, of which several methods are available (Mishra et al. 2020).
 
 The steps for pre-processing of NIRS data includes removal of extreme bands that are dominated by noise by visualizing the spectra, followed by spectral smoothing operations to reduce high-frequency noise. Smoothing is often followed by scattering-correction measures, of which multiple options are described in the literature. Commonly used methods include standard normal variate (SNV) to remove both additive and multiplicative effects; 2nd derivative estimation to remove first-order additive effects; or multiplicative scatter correction, in which the spectrum is assumed to include multiplicative, additive, and residual parts (Abrahamsson et al. 2005; Mishra et al. 2020). This analysis aims to test the predictive ability of NIRS spectra models after applied various pre-processing methods. The resulting models are trained on quality data (percent dry matter and °brix) collected from an interspecific (C. pepo subsp. ovifera x C. moschata), F2 population of acorn squash and built using the partial least squares regression (PLSR) method.
 
@@ -35,10 +35,36 @@ Spectral data was collected with the NIR-S-G1 reflective spectrometer from InnoS
 
 *IV. Pre-treatment and Model Construction*
 
-Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* and *flextable.*
+All analyses were performed using R stastical software (v.4.5.3; R Core Team 2026). Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* and *flextable.*
 
 ### Results
+
+
+
+
+
 
 ### Discussion
 
 ### References
+
+Abrahamsson, C., Löwgren, A., Strömdahl, B., Svensson, T., Andersson-Engels, S., Johansson, J., & Folestad, S. (2005). Scatter Correction of Transmission Near-Infrared Spectra by Photon Migration data: Quantitative Analysis of Solids. Applied Spectroscopy, 59(11), 1381–1387. https://doi.org/10.1366/000370205774783269 
+
+Chen, X., Xie, Z., Tauler, R., He, Y., Nie, P., Peng, Y., Shu, L., Ali, S., Huang, G., Shi, W., Chen, X., & Yuan, L. (2025). An automated preprocessing framework for near infrared spectroscopic data. Chemometrics and Intelligent Laboratory Systems, 267, 105542. https://doi.org/10.1016/j.chemolab.2025.105542 
+
+Hershberger, J. (2020). waves: Vis-NIR Spectral Analysis Wrapper [Dataset]. https://doi.org/10.32614/cran.package.waves 
+
+Loy, J. B. (2004). Morpho-Physiological aspects of productivity and quality in squash and pumpkins (Cucurbitaspp.). Critical Reviews in Plant Sciences, 23(4), 337–363. https://doi.org/10.1080/07352680490490733
+
+Martínez-Valdivieso, D., Font, R., Blanco-Díaz, M. T., 
+Moreno-Rojas, J. M., Gómez, P., Alonso-Moraga, Á., & Del Río-Celestino, M. (2014). Application of near-infrared reflectance spectroscopy for predicting carotenoid content in summer squash fruit. Computers and Electronics in Agriculture, 108, 71–79. https://doi.org/10.1016/j.compag.2014.07.003 
+
+Mishra, P., Roger, J. M., Rutledge, D. N., & Woltering, E. (2020). SPORT pre-processing can improve near-infrared quality prediction models for fresh fruits and agro-materials. Postharvest Biology and Technology, 168, 111271. https://doi.org/10.1016/j.postharvbio.2020.111271 
+
+NIRScan I. C. S. 、. S. (2024, December 5). InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP spectrometer, NIRScan. InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP Spectrometer, NIRScan. https://www.inno-spectra.com/ 
+
+Shafiin, W. N. S. S. W., Ablah, N. L., Fatihah, H. N. N., Alam, M. A., Ma’arup, R., Jahan, M. S., Mustafa, K. A., & Alias, N. (2020). Breeding strategies for enhancing nutrient content and quality in Cucurbitaceae: a review. International Journal of Vegetable Science, 27(5), 415–438. https://doi.org/10.1080/19315260.2020.1833125 
+
+Wehner, T. C., Naegele, R. P., Myers, J. R., Dhillon, N. P., & Crosby, K. (2020). CuCurbits, 2nd Edition. CABI. 
+
+Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T., Miller, E., Bache, S., Müller, K., Ooms, J., Robinson, D., Seidel, D., Spinu, V., . . . Yutani, H. (2019). Welcome to the Tidyverse. The Journal of Open Source Software, 4(43), 1686. https://doi.org/10.21105/joss.01686
