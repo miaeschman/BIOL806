@@ -147,8 +147,8 @@ RMSEp <- print(results$model.performance[1, 3])
 #average predictive ability within 0.43 g dm (not terrible i guess)
 ```
 ```{r, echo = FALSE}
-#| label: table_omdel_untreated
-#| tbl-cap: "Summary statistics of model trained on untreated spectral data over three iterations. Summary includes the root mean squared error of prediction (RMSEp), the squared Pearson's correlation between predicted and observed test set values (R2p), the coefficient of multiple determination of cros-validation for PLSR models (R2cv), the standard error of prediction (SEP), and the concordance correlation coefficient (CCC)."
+#| label: tbl_model_untreated
+#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the root mean squared error of prediction (RMSEp), the squared Pearson's correlation between predicted and observed test set values (R2p), the coefficient of multiple determination of cros-validation for PLSR models (R2cv), the standard error of prediction (SEP), and the concordance correlation coefficient (CCC)."
 
 
 flextable(results_untreated) %>%
@@ -228,6 +228,112 @@ training_clean %>%
 
 ```
 
+```{r, select models to save, include=FALSE}
+#save model to use for later predictions
+model.to.save <- training_clean %>%
+  select(unique.id, reference, starts_with('X')) %>%
+  na.omit() %>%
+  save_model (
+    df = .,
+    write.model = FALSE,
+    pretreatment = c(1, 2, 8), 
+    tune.length = 3, 
+    num.iterations = 2, 
+    verbose = FALSE
+  )
+summary(model.to.save$best.model)
+
+#look at best model in an easy to read way
+bestmodel_wide <- model.to.save$best.model.stats %>%
+  gather(key = 'statistic', 
+         value = 'value', 
+         RMSEp_mean:best.mtry_mode) %>%
+  separate(statistic, 
+           into = c('statistic', 'summary_type'), 
+           sep = '_') %>%
+  pivot_wider(id_cols = c(Pretreatment, summary_type), 
+              names_from = statistic, 
+              values_from = value)
+#t-test (or welches?) to compare model performance pre and post treatment?
+
+```
+
+```{r, echo = FALSE}
+#| label: tbl_model_treated
+#| tbl-cap: ""
+
+
+#which is the best pretreatment??
+best_pretreat_name <-model.to.save$best.model.stats$Pretreatment #SNV
+best_pretreat_num <- match(best_pretreat_name,  #number 2
+                           c("Raw_data", "SNV", 'SNV1D', 'SNV2D', 'D1', 
+                             'D2', 'SG', 'SNVSG', 'SGD1', 'SG.D1W5', 
+                             'SG.D1W11', 'SG.D2W5', 'SG.D2W11'))
+
+
+results_snv <- bestmodel_wide %>%
+  select(summary_type, RMSEp, R2p, R2cv, SEP, CCC)
+
+flextable(results_snv)%>%
+  colformat_double(digits = 3)
+```
+
+
+help faith help me
+```{r, generating preditions, include=FALSE}
+
+#pretreat prediction dataset with best pretreatment
+pretreated_values <- prediction_clean %>%
+   pretreat_spectra(pretreatment = best_pretreat_num)
+
+#make a matrix of spectral data for predictive data set
+pretreated_val_mx <- pretreated_values %>%
+  select(starts_with('X')) %>%
+  as.matrix()
+
+#pull best number of components for prediction
+best_ncomp <- model.to.save$best.model.stats$best.ncomp_mode
+
+#predict!!
+predicted_values <- as.numeric(predict(model.to.save$best.model, 
+                                       newdata = pretreated_val_mx, 
+                                       ncomp = best_ncomp)) 
+
+prediction_test <- spectacles::postResampleSpectro(pred = predicted_values, 
+                                obs = pretreated_values$reference) %>%
+  as.data.frame()
+
+
+flextable(prediction_test)%>%
+  colformat_double(digits = 3)
+
+```
+
+```{r, plot predictions, echo = FALSE, message=FALSE}
+#| label: fig-pred_obs
+#| fig-cap: "Observed percent dry matter values plotted against predicted values after SNV pretreatment."
+#| fig-pos: H
+overall_range <- c(min(c(pretreated_values$reference, predicted_values)), 
+                   max(c(pretreated_values$reference, predicted_values)))
+cbind(unique.id = pretreated_values$unique.id, 
+      observed = pretreated_values$reference, 
+      predicted = predicted_values) %>%
+  as_tibble() %>%
+  mutate(observed = as.numeric(observed), 
+         predicted = as.numeric(predicted)) %>%
+  ggplot(aes(x = observed, y = predicted)) +
+  geom_smooth(method = lm, colour = '#EB8602')+
+  geom_abline(intercept = 0, 
+              slope = 1, 
+              color = 'gray80')+
+  geom_point () +
+  coord_fixed(xlim = overall_range, 
+              ylim = overall_range) +
+  labs(x = 'Observed', 
+       y = 'Predicted') +
+  theme_bw()
+
+```
 
 
 ### Discussion
