@@ -98,6 +98,62 @@ plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
   theme_bw()
 
 ```
+```{r, check for outliers and join replicates, include = FALSE}
+
+#check for and remove outliers 
+filtered_training <- training_clean %>%
+  filter_spectra(filter = TRUE, 
+                   return.distances = TRUE, 
+                   num.col.before.spectra = 1, 
+                   window.size = 15) %>%
+  rename(unique.id = 'df[, 1:num.col.before.spectra]')
+#remove 3 rows
+
+#aggregate measurements from same fruit
+
+aggregated_training <- filtered_training %>%
+  aggregate_spectra(grouping.colnames = c('unique.id'),
+                    reference.value.colname = 'reference',
+                    agg.function = 'mean')
+```
+
+```{r, prediction evaluationm, include = FALSE}
+results <- training_clean %>%
+  select(unique.id, reference, starts_with('X')) %>%
+  na.omit() %>%
+  test_spectra(
+    train.data = ., 
+    tune.length = 3, 
+    num.iterations = 3, 
+    pretreatment = 1)
+
+```
+
+```{r, include = FALSE}
+results["predictions"] #view predictions
+summary(results$model) #view model
+results$summary.model.performance
+results$model.performance
+
+results_untreated_raw <- as.data.frame(results$model.performance)
+results_untreated <- results_untreated_raw %>%
+  select(Iteration, RMSEp, R2p, R2cv, SEP, CCC)
+  
+
+model_summary <- as.data.frame(results$summary.model.performance)
+#make into pretty table probably
+
+RMSEp <- print(results$model.performance[1, 3])
+#average predictive ability within 0.43 g dm (not terrible i guess)
+```
+```{r, echo = FALSE}
+#| label: table_omdel_untreated
+#| tbl-cap: "Summary statistics of model trained on untreated spectral data over three iterations. Summary includes the root mean squared error of prediction (RMSEp), the squared Pearson's correlation between predicted and observed test set values (R2p), the coefficient of multiple determination of cros-validation for PLSR models (R2cv), the standard error of prediction (SEP), and the concordance correlation coefficient (CCC)."
+flextable(results_untreated) %>%
+  colformat_double(digits = 3)
+```
+
+
 
 ### Discussion
 
