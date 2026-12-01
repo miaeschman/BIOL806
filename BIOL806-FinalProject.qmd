@@ -7,17 +7,38 @@ editor_options:
   chunk_output_type: console
 ---
 
-###Abstract
+### Abstract
 
-###Introduction
+### Introduction
 
-###Methods
+The family Cucurbitaceae is an agronomically important class of crops that includes cucumber (Cucumis sativus), melon (Cucumis melo), watermelon (Citrullus lanatus), and pumpkins/squash (Cucurbita spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species Cucurbita pepo, Cucurbita moschata, and Cucurbita maxima. C. pepo includes highly cultivated subspecies. C. pepo subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas C. pepo subsp. ovifera describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2010).
 
+Due to vining growth habit, dense canopy, and large fruit size, Cucurbit crops require significant space and labor for production and breeding efforts (Loy 2010). Obtaining phenotypic data for conventional breeding programs is often time-consuming, laborious, and expensive for these reasons, resulting in slow rates of genetic gain. Modernized breeding program have incorporated nonconventional breeding methods, such as marker-assisted selection (MAS) and quantitative trait loci (QTL) mapping, to increase selection efficiency; however, phenotypic measurements remain a bottleneck in this process (Shafiin et al. 2020).
 
-###Results
+Measuring fruit quality traits in squash require invasive and time-consuming methods to collect data on percent dry matter, total soluble solids (°brix), pigment concentration, and other chemical attributes, but recent studies have began using spectroscopic methods, such as near-infrared spectroscopy (NIRS), to predict these parameters in a more efficient, less invasive manner (Blanco-Diaz et al. 2014). NIRS measures the absorption of NIR radiation by molecules, typically through measurements of reflectance, transmission, or transflectance (InnoSpectra Corporation). When used to assess the properties of food materials, however, the applied light interacts with the matter due to the physical properties of the fruit flesh, introducing light-scattering that interferes the recorded spectrum. The presence of scattering, in turn, may affect the capabilities of predictive modeling, resulting in lower prediction accuracy. For these reasons, it is common practice to correct for these effects in data pre-processing, of which several methods are available (Mishra et al. 2020).
 
+The steps for pre-processing of NIRS data includes removal of extreme bands that are dominated by noise by visualizing the spectra, followed by spectral smoothing operations to reduce high-frequency noise. Smoothing is often followed by scattering-correction measures, of which multiple options are described in the literature. Commonly used methods include standard normal variate (SNV) to remove both additive and multiplicative effects; 2nd derivative estimation to remove first-order additive effects; or multiplicative scatter correction, in which the spectrum is assumed to include multiplicative, additive, and residual parts (Abrahamsson et al. 2005; Mishra et al. 2020). This analysis aims to test the predictive ability of NIRS spectra models after applied various pre-processing methods. The resulting models are trained on quality data (percent dry matter and °brix) collected from an interspecific (C. pepo subsp. ovifera x C. moschata), F2 population of acorn squash and built using the partial least squares regression (PLSR) method.
 
-###Discussion
+### Methods
 
+*I. Field Trial*
 
-###References
+An F2 population of interspecific (*C. pepo* subsp. *ovifera* x *C. moschata*) acorn squash was grown for genetic mapping of pigment traits in the summer of 2026 at Kingman Research Farm in Madbury, NH. 160 plants at 4' spacing account for two genetically diverse families originating from the Cucurbit Breeding program at the University of New Hampshire. One self-pollination was made per plant and tagged according to the date of pollination resulting in fruit set. Self-pollinated fruits were collected from each plant approximately 52 days after pollination, as well as 5 open-pollinated fruit from each plant. Fruits were labeled with a numerical ID corresponding with the plant of origin.
+
+*II. Quality Data Collection*
+
+Harvested fruits processed for quality traits within 30 days of removal from the plant. Percent dry matter was measured by collected approximately 15-18 grams of fresh fruit tissue devoid of rind and placental tissues. Wet matter weight was recorded and samples were placed in a drying oven for 72 hours at 60° C. Dry matter weights were recorded and then used to calculate percent dry matter. °Brix was measured by collecting and freezing a slice of tissue from each fruit until frozen solid. Tissues were then thawed at room temperature to extract liquid samples for °brix measurement using digital refractometry.
+
+*III. Spectral Data Collection*
+
+Spectral data was collected with the NIR-S-G1 reflective spectrometer from InnoSpectra Corporation. The spectrometer uses two 0.7W tungsten filament lamps as the light source and a 1mm standard InGaAs detector for measurements in the standard 900-1700 nm wavelength range. 5 measurements were taken from each sample at different positions on the fruit flesh, excluding rind and placental tissue (Innospectra Corporations, 2022).
+
+*IV. Pre-treatment and Model Construction*
+
+Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* and *flextable.*
+
+### Results
+
+### Discussion
+
+### References
