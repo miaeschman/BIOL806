@@ -149,8 +149,83 @@ RMSEp <- print(results$model.performance[1, 3])
 ```{r, echo = FALSE}
 #| label: table_omdel_untreated
 #| tbl-cap: "Summary statistics of model trained on untreated spectral data over three iterations. Summary includes the root mean squared error of prediction (RMSEp), the squared Pearson's correlation between predicted and observed test set values (R2p), the coefficient of multiple determination of cros-validation for PLSR models (R2cv), the standard error of prediction (SEP), and the concordance correlation coefficient (CCC)."
+
+
 flextable(results_untreated) %>%
   colformat_double(digits = 3)
+```
+
+```{r, pretreatment plots, include=FALSE}
+training_clean %>%
+  pretreat_spectra(pretreatment = 2:13) %>% #all pretreatment except 1(raw data)
+  bind_rows(.id = 'pretreatment') %>%
+  gather(key = 'wl', 
+         value = 's.value', 
+         starts_with('X')) %>%
+  mutate(wl = as.numeric(parse_number(.data$wl)), 
+         pretreatment = as.factor(pretreatment)) %>%
+  drop_na(s.value) %>%
+  ggplot(aes(x = wl, 
+             y = s.value, 
+             group = unique.id)) +
+  geom_line(alpha = .5) +
+  theme(axis.text.x = element_text(angle = 45)) +
+  labs(title = "Pretreated spectra", 
+       x = 'Wavelength', 
+       y = 'Spectral Value') +
+  facet_wrap(~pretreatment, scale = 'free')
+
+
+```
+
+
+```{r, select pretreatment plots, echo = FALSE}
+#| label: fig-treatments
+#| fig-cap: "Plotted spectral curves after accounting for light-scattering effect using selected pretreatment methods: a) SNV pretreatment and b) SNV+SG."
+#| layout-ncol: 2
+#| fig-subcap: 
+#| - "Single Normal Variate (SNV)"
+#| - "Single Normal Variate (SNV) and Savitzky-Golay filter (SG)"
+#| fig-pos: H
+
+training_clean %>%
+  pretreat_spectra(pretreatment = 2) %>% #2 (SNV)
+  bind_rows(.id = 'pretreatment') %>%
+  gather(key = 'wl', 
+         value = 's.value', 
+         starts_with('X')) %>%
+  mutate(wl = as.numeric(parse_number(.data$wl)), 
+         pretreatment = as.factor(pretreatment)) %>%
+  drop_na(s.value) %>%
+  ggplot(aes(x = wl, 
+             y = s.value, 
+             group = unique.id)) +
+  geom_line(alpha = .5) +
+  theme(axis.text.x = element_text(angle = 45)) +
+  labs(x = 'Wavelength', 
+       y = 'Spectral Value') + 
+  theme_bw()
+
+
+training_clean %>%
+  pretreat_spectra(pretreatment = 8) %>% #8 (SNVSG)
+  bind_rows(.id = 'pretreatment') %>%
+  gather(key = 'wl', 
+         value = 's.value', 
+         starts_with('X')) %>%
+  mutate(wl = as.numeric(parse_number(.data$wl)), 
+         pretreatment = as.factor(pretreatment)) %>%
+  drop_na(s.value) %>%
+  ggplot(aes(x = wl, 
+             y = s.value, 
+             group = unique.id)) +
+  geom_line(alpha = .5) +
+  theme(axis.text.x = element_text(angle = 45)) +
+  labs(x = 'Wavelength', 
+       y = 'Spectral Value') +
+  theme_bw()
+
+
 ```
 
 
