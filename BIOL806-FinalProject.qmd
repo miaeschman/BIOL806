@@ -1,12 +1,12 @@
 ---
-title: "BIOL806 Final Project"
+title: "Predicting quality traits of winter squash using near-infrared spectropscopy (NIRs) under contrasting pretreatment methods"
 author: "Mia Eschman"
 format: pdf
 editor: visual
 editor_options: 
   chunk_output_type: console
 ---
-```{r}
+```{r, include=FALSE}
 library(formatR)
 
 knitr::opts_chunk$set(echo = TRUE,tidy.opts=list(width.cutoff=30), tidy=TRUE)
@@ -166,7 +166,7 @@ RMSEp <- print(results$model.performance[1, 3])
 ```
 ```{r, echo = FALSE}
 #| label: tbl_model_untreated
-#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the root mean squared error of prediction (RMSEp), the squared Pearson's correlation between predicted and observed test set values (R2p), the coefficient of multiple determination of cros-validation for PLSR models (R2cv), the standard error of prediction (SEP), and the concordance correlation coefficient (CCC)."
+#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the mean, standard deviation, and mode of the root mean squared error of prediction (RMSEp), squared Pearson's correlation between predicted and observed test set values (R2p), ratio of standard deviation of observed test values to RMSEP (RPD), ratio of performance to interquartile difference (RPIQ), concordance correlation coefficient (CCC), average difference between predicted and observed values (bias), standard error of prediction (SEP), root mean squared error of cross-validation (RMSEcv), coefficient of multiple determination of cross-validation for PLSR models (R2cv), and squared Spearman's rank correlation between predicted and observed test set values (R2sp)."
 
 
 flextable(results_untreated) %>%
@@ -279,7 +279,7 @@ bestmodel_wide <- model.to.save$best.model.stats %>%
 
 ```{r, echo = FALSE}
 #| label: tbl_model_treated
-#| tbl-cap: ""
+#| tbl-cap: "Performance summary of a model trained on SNV treated spectral data. Summary includes mean, standard deviation, and mode of RMSep, R2p, RPD, RPIQ, CCC, bias, SEP, RMSEcv, R2cv, and R2sp."
 
 
 #which is the best pretreatment??
