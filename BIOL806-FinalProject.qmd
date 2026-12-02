@@ -6,6 +6,11 @@ editor: visual
 editor_options: 
   chunk_output_type: console
 ---
+```{r}
+library(formatR)
+
+knitr::opts_chunk$set(echo = TRUE,tidy.opts=list(width.cutoff=30), tidy=TRUE)
+```
 
 ### Abstract
 
@@ -83,7 +88,8 @@ prediction_spectra_clean <-  prediction_spectra %>%
 
 prediction_clean <- prediction_DM_clean %>%
   left_join(prediction_spectra_clean, by = 'unique.id')%>%
-  drop_na()
+  drop_na() %>%
+  mutate(observationUnitName = NULL)
 
 ```
 
@@ -98,6 +104,9 @@ plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
   theme_bw()
 
 ```
+
+
+
 ```{r, check for outliers and join replicates, include = FALSE}
 
 #check for and remove outliers 
@@ -115,10 +124,17 @@ aggregated_training <- filtered_training %>%
   aggregate_spectra(grouping.colnames = c('unique.id'),
                     reference.value.colname = 'reference',
                     agg.function = 'mean')
+
+
+#aggregate prediction dataset 
+aggregated_prediction <- prediction_clean %>%
+  aggregate_spectra(grouping.colnames = c('unique.id'),
+                    reference.value.colname = 'reference',
+                    agg.function = 'mean')
 ```
 
-```{r, prediction evaluationm, include = FALSE}
-results <- training_clean %>%
+```{r, prediction evaluation, include = FALSE}
+results <- aggregated_training %>%
   select(unique.id, reference, starts_with('X')) %>%
   na.omit() %>%
   test_spectra(
@@ -135,9 +151,11 @@ summary(results$model) #view model
 results$summary.model.performance
 results$model.performance
 
-results_untreated_raw <- as.data.frame(results$model.performance)
+results_untreated_raw <- as.data.frame(results$summary.model.performance)
 results_untreated <- results_untreated_raw %>%
-  select(Iteration, RMSEp, R2p, R2cv, SEP, CCC)
+  select(SummaryType:R2sp) %>%
+  mutate(ModelType = NULL) %>%
+  rename(' ' = "SummaryType")
   
 
 model_summary <- as.data.frame(results$summary.model.performance)
@@ -152,11 +170,12 @@ RMSEp <- print(results$model.performance[1, 3])
 
 
 flextable(results_untreated) %>%
-  colformat_double(digits = 3)
+  colformat_double(digits = 3) %>%
+  fit_to_width(max_width = 6)
 ```
 
 ```{r, pretreatment plots, include=FALSE}
-training_clean %>%
+aggregated_training %>%
   pretreat_spectra(pretreatment = 2:13) %>% #all pretreatment except 1(raw data)
   bind_rows(.id = 'pretreatment') %>%
   gather(key = 'wl', 
@@ -181,14 +200,14 @@ training_clean %>%
 
 ```{r, select pretreatment plots, echo = FALSE}
 #| label: fig-treatments
-#| fig-cap: "Plotted spectral curves after accounting for light-scattering effect using selected pretreatment methods: a) SNV pretreatment and b) SNV+SG."
+#| fig-cap: "Plotted spectral curves after accounting for light-scattering effects using selected pretreatment methods: a) SNV pretreatment and b) SNV+SG."
 #| layout-ncol: 2
 #| fig-subcap: 
 #| - "Single Normal Variate (SNV)"
 #| - "Single Normal Variate (SNV) and Savitzky-Golay filter (SG)"
 #| fig-pos: H
 
-training_clean %>%
+aggregated_training %>%
   pretreat_spectra(pretreatment = 2) %>% #2 (SNV)
   bind_rows(.id = 'pretreatment') %>%
   gather(key = 'wl', 
@@ -207,7 +226,7 @@ training_clean %>%
   theme_bw()
 
 
-training_clean %>%
+aggregated_training %>%
   pretreat_spectra(pretreatment = 8) %>% #8 (SNVSG)
   bind_rows(.id = 'pretreatment') %>%
   gather(key = 'wl', 
@@ -230,7 +249,7 @@ training_clean %>%
 
 ```{r, select models to save, include=FALSE}
 #save model to use for later predictions
-model.to.save <- training_clean %>%
+model.to.save <- aggregated_training %>%
   select(unique.id, reference, starts_with('X')) %>%
   na.omit() %>%
   save_model (
@@ -254,7 +273,7 @@ bestmodel_wide <- model.to.save$best.model.stats %>%
   pivot_wider(id_cols = c(Pretreatment, summary_type), 
               names_from = statistic, 
               values_from = value)
-#t-test (or welches?) to compare model performance pre and post treatment?
+
 
 ```
 
@@ -272,18 +291,20 @@ best_pretreat_num <- match(best_pretreat_name,  #number 2
 
 
 results_snv <- bestmodel_wide %>%
-  select(summary_type, RMSEp, R2p, R2cv, SEP, CCC)
+  select(summary_type:R2sp) %>%
+  rename(" " = summary_type)
 
+view(results_snv)
 flextable(results_snv)%>%
-  colformat_double(digits = 3)
+  colformat_double(digits = 3)%>%
+  fit_to_width(max_width = 6)
 ```
 
 
-help faith help me
 ```{r, generating preditions, include=FALSE}
 
 #pretreat prediction dataset with best pretreatment
-pretreated_values <- prediction_clean %>%
+pretreated_values <- aggregated_prediction %>%
    pretreat_spectra(pretreatment = best_pretreat_num)
 
 #make a matrix of spectral data for predictive data set
@@ -299,13 +320,10 @@ predicted_values <- as.numeric(predict(model.to.save$best.model,
                                        newdata = pretreated_val_mx, 
                                        ncomp = best_ncomp)) 
 
+#test prediction
 prediction_test <- spectacles::postResampleSpectro(pred = predicted_values, 
-                                obs = pretreated_values$reference) %>%
+obs = pretreated_values$reference) %>%
   as.data.frame()
-
-
-flextable(prediction_test)%>%
-  colformat_double(digits = 3)
 
 ```
 
@@ -315,13 +333,16 @@ flextable(prediction_test)%>%
 #| fig-pos: H
 overall_range <- c(min(c(pretreated_values$reference, predicted_values)), 
                    max(c(pretreated_values$reference, predicted_values)))
-cbind(unique.id = pretreated_values$unique.id, 
+
+observed_predicted <- cbind(unique.id = pretreated_values$unique.id, 
       observed = pretreated_values$reference, 
       predicted = predicted_values) %>%
   as_tibble() %>%
   mutate(observed = as.numeric(observed), 
          predicted = as.numeric(predicted)) %>%
-  ggplot(aes(x = observed, y = predicted)) +
+  mutate(diff = predicted-observed)
+  
+ggplot(observed_predicted, aes(x = observed, y = predicted)) +
   geom_smooth(method = lm, colour = '#EB8602')+
   geom_abline(intercept = 0, 
               slope = 1, 
@@ -334,6 +355,19 @@ cbind(unique.id = pretreated_values$unique.id,
   theme_bw()
 
 ```
+
+```{r, linear model 0, include = FALSE}
+
+lm_0 <- lm(predicted ~ observed, observed_predicted)
+summary(lm_0)
+
+
+par(mfrow = c(2,2))
+plot(lm_0)
+```
+
+
+
 
 
 ### Discussion
