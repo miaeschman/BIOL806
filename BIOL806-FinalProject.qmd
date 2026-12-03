@@ -23,7 +23,7 @@ Due to vining growth habit, dense canopy, and large fruit size, Cucurbit crops r
 
 Measuring fruit quality traits in squash require invasive and time-consuming methods to collect data on percent dry matter, total soluble solids (°brix), pigment concentration, and other chemical attributes, but recent studies have began using spectroscopic methods, such as near-infrared spectroscopy (NIRS), to predict these parameters in a more efficient, less invasive manner (Martínez-Valdivieso et al. 2014). NIRS measures the absorption of NIR radiation by molecules, typically through measurements of reflectance, transmission, or transflectance (InnoSpectra Corporation). When used to assess the properties of food materials, however, the applied light interacts with the matter due to the physical properties of the fruit flesh, introducing light-scattering that interferes the recorded spectrum. The presence of scattering, in turn, may affect the capabilities of predictive modeling, resulting in lower prediction accuracy. For these reasons, it is common practice to correct for these effects in data pre-processing, of which several methods are available (Mishra et al. 2020).
 
-The steps for pre-processing of NIRS data includes removal of extreme bands that are dominated by noise by visualizing the spectra, followed by spectral smoothing operations to reduce high-frequency noise. Smoothing is often followed by scattering-correction measures, of which multiple options are described in the literature. Commonly used methods include standard normal variate (SNV) to remove both additive and multiplicative effects; 2nd derivative estimation to remove first-order additive effects; or multiplicative scatter correction, in which the spectrum is assumed to include multiplicative, additive, and residual parts (Abrahamsson et al. 2005; Mishra et al. 2020). This analysis aims to test the predictive ability of NIRS spectra models after applied various pre-processing methods. The resulting models are trained on quality data (percent dry matter and °brix) collected from an interspecific (C. pepo subsp. ovifera x C. moschata), F2 population of acorn squash and built using the partial least squares regression (PLSR) method.
+The steps for pre-processing of NIRS data includes removal of extreme bands that are dominated by noise by visualizing the spectra, followed by spectral smoothing operations to reduce high-frequency noise. Smoothing is often followed by scattering-correction measures, of which multiple options are described in the literature. Commonly used methods include standard normal variate (SNV) to remove both additive and multiplicative effects; 2nd derivative estimation to remove first-order additive effects; or multiplicative scatter correction, in which the spectrum is assumed to include multiplicative, additive, and residual parts (Abrahamsson et al. 2005; Mishra et al. 2020). This analysis aims to test the predictive ability of NIRS spectra models after applied various pre-processing methods. The resulting models are trained on quality data (percent dry matter) collected from an interspecific (*C. pepo* subsp*. ovifera x C. moschata*), F2 population of acorn squash and built using the partial least squares regression (PLSR) method.
 
 ### Methods
 
@@ -41,7 +41,7 @@ Spectral data was collected with the NIR-S-G1 reflective spectrometer from InnoS
 
 *IV. Pre-treatment and Model Construction*
 
-All analyses were performed using R stastical software (v.4.5.3; R Core Team 2026). Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method. The *waves* package include multiple methods for spectral pretreatment, including standard normal variate, first and second derivative, Savitzky-Golay filter, gap-segment derivative, and several paired treatment methods of these (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* (v.2.0.0; Wickham et al., 2023) and *flextable* (v.0.10.6.010; Gohel, 2026).
+All analyses were performed using R stastical software (v.4.5.3; R Core Team 2026). Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method. The *waves* package include multiple methods for spectral pretreatment, including standard normal variate (SNV; Barnes et al. 1989), first and second derivative, Savitzky-Golay filter (SG; Savitsky and Golay, 1964), gap-segment derivative, and several paired treatment methods of these (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* (v.2.0.0; Wickham et al., 2023) and *flextable* (v.0.10.6.010; Gohel, 2026).
 
 ### Results
 
@@ -94,26 +94,14 @@ prediction_clean <- prediction_DM_clean %>%
 
 ```
 
-```{r, plot spectra, echo=FALSE}
-#| label: fig-untreated-spectra
-#| fig-cap: "Plotted spectral curves of 50 samples measured at wavelengths 900-1,700 nm."
-
-plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
-             num.col.before.spectra = 1, 
-             detect.outliers = FALSE, 
-             color = '#EB8602')+
-  theme_bw()
-
-```
-
-```{r, check for outliers and join replicates, include = FALSE}
+```{r,  check for outliers and join replicates, include = FALSE}
 
 #check for and remove outliers 
 filtered_training <- training_clean %>%
   filter_spectra(filter = TRUE, 
-                   return.distances = TRUE, 
-                   num.col.before.spectra = 1, 
-                   window.size = 15) %>%
+                 return.distances = TRUE, 
+                 num.col.before.spectra = 1, 
+                 window.size = 15) %>%
   rename(unique.id = 'df[, 1:num.col.before.spectra]')
 #remove 3 rows
 
@@ -133,6 +121,7 @@ aggregated_prediction <- prediction_clean %>%
 ```
 
 ```{r, prediction evaluation, include = FALSE}
+
 results <- aggregated_training %>%
   select(unique.id, reference, starts_with('X')) %>%
   na.omit() %>%
@@ -144,7 +133,7 @@ results <- aggregated_training %>%
 
 ```
 
-```{r, include = FALSE}
+```{r, include=FALSE}
 results["predictions"] #view predictions
 summary(results$model) #view model
 results$summary.model.performance
@@ -155,18 +144,30 @@ results_untreated <- results_untreated_raw %>%
   select(SummaryType:R2sp) %>%
   mutate(ModelType = NULL) %>%
   rename(' ' = "SummaryType")
-  
+
 
 model_summary <- as.data.frame(results$summary.model.performance)
 #make into pretty table probably
 
-RMSEp <- print(results$model.performance[1, 3])
-#average predictive ability within 0.43 g dm (not terrible i guess)
+```
+
+The raw spectra of mesocarp samples from a subset of the training data are presented in @fig-untreated-spectra. The measurements range from around 900-1,700 nm. Light scattering is often most prevalent at shorter wavelengths (Abrahammson et al., 2005), which is visible in the 1,000-1,100 nm range of the spectra. @tbl-model-untreated provides performance statistics of the PLSR model constructed with untreated spectral data with percent dry matter reference values. The resulting RMSE~p~ value is `r model_summary[1, 3]`, indicating an average prediction error of 2.47% dry matter in this model. The associated R^2^~p~ `r model_summary[1, 4]`.
+
+```{r, plot spectra, echo=FALSE}
+#| label: fig-untreated-spectra
+#| fig-cap: "Plotted spectral curves of 50 samples measured at wavelengths 900-1,700 nm."
+
+plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
+             num.col.before.spectra = 1, 
+             detect.outliers = FALSE, 
+             color = '#EB8602')+
+  theme_bw()
+
 ```
 
 ```{r, echo = FALSE}
-#| label: tbl_model_untreated
-#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the mean, standard deviation, and mode of the root mean squared error of prediction (RMSEp), squared Pearson's correlation between predicted and observed test set values (R2p), ratio of standard deviation of observed test values to RMSEP (RPD), ratio of performance to interquartile difference (RPIQ), concordance correlation coefficient (CCC), average difference between predicted and observed values (bias), standard error of prediction (SEP), root mean squared error of cross-validation (RMSEcv), coefficient of multiple determination of cross-validation for PLSR models (R2cv), and squared Spearman's rank correlation between predicted and observed test set values (R2sp)."
+#| label: tbl-model-untreated
+#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the mean, standard deviation, and mode of the root mean squared error of prediction (RMSE~p~), squared Pearson's correlation between predicted and observed test set values (R^2^~p~), ratio of standard deviation of observed test values to RMSEP (RPD), ratio of performance to interquartile difference (RPIQ), concordance correlation coefficient (CCC), average difference between predicted and observed values (bias), standard error of prediction (SEP), root mean squared error of cross-validation (RMSE~cv~), coefficient of multiple determination of cross-validation for PLSR models (R2~cv~), and squared Spearman's rank correlation between predicted and observed test set values (R^2^~sp~)."
 
 
 flextable(results_untreated) %>%
@@ -277,7 +278,7 @@ bestmodel_wide <- model.to.save$best.model.stats %>%
 ```
 
 ```{r, echo = FALSE}
-#| label: tbl_model_treated
+#| label: tbl-model-treated
 #| tbl-cap: "Performance summary of a model trained on SNV treated spectral data. Summary includes mean, standard deviation, and mode of RMSep, R2p, RPD, RPIQ, CCC, bias, SEP, RMSEcv, R2cv, and R2sp."
 
 
@@ -370,11 +371,15 @@ plot(lm_0)
 
 Abrahamsson, C., Löwgren, A., Strömdahl, B., Svensson, T., Andersson-Engels, S., Johansson, J., & Folestad, S. (2005). Scatter Correction of Transmission Near-Infrared Spectra by Photon Migration data: Quantitative Analysis of Solids. Applied Spectroscopy, 59(11), 1381–1387. https://doi.org/10.1366/000370205774783269
 
+Barnes, R. J., Dhanoa, M. S., & Lister, S. J. (1989). Standard Normal Variate Transformation and De-Trending of Near-Infrared Diffuse Reflectance Spectra. *Applied Spectroscopy*, *43*(5), 772–777. https://doi.org/10.1366/0003702894202201
+
 Chen, X., Xie, Z., Tauler, R., He, Y., Nie, P., Peng, Y., Shu, L., Ali, S., Huang, G., Shi, W., Chen, X., & Yuan, L. (2025). An automated preprocessing framework for near infrared spectroscopic data. Chemometrics and Intelligent Laboratory Systems, 267, 105542. https://doi.org/10.1016/j.chemolab.2025.105542
 
-Gohel D, Skintzos P (2026). *flextable: Functions for Tabular Reporting*. R package version 0.10.6.010, <https://github.com/davidgohel/flextable>.
+Gohel, D., & Skintzos, P. (2026). *flextable: Functions for tabular reporting*. R package version 0.10.6.010, https://github.com/davidgohel/flextable.
 
 Hershberger, J. (2020). waves: Vis-NIR Spectral Analysis Wrapper \[Dataset\]. https://doi.org/10.32614/cran.package.waves
+
+Hershberger, J., Morales, N., Simoes, C. C., Ellerbrock, B., Bauchet, G., Mueller, L. A., & Gore, M. A. (2021). Making waves in Breedbase: An integrated spectral data storage and analysis pipeline for plant breeding programs. *The Plant Phenome Journal*, *4*(1), e20012. https://doi.org/10.1002/ppj2.20012
 
 Loy, J. B. (2004). Morpho-Physiological aspects of productivity and quality in squash and pumpkins (Cucurbitaspp.). Critical Reviews in Plant Sciences, 23(4), 337–363. https://doi.org/10.1080/07352680490490733
 
@@ -383,6 +388,8 @@ Martínez-Valdivieso, D., Font, R., Blanco-Díaz, M. T., Moreno-Rojas, J. M., G�
 Mishra, P., Roger, J. M., Rutledge, D. N., & Woltering, E. (2020). SPORT pre-processing can improve near-infrared quality prediction models for fresh fruits and agro-materials. Postharvest Biology and Technology, 168, 111271. https://doi.org/10.1016/j.postharvbio.2020.111271
 
 NIRScan I. C. S. 、. S. (2024, December 5). InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP spectrometer, NIRScan. InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP Spectrometer, NIRScan. https://www.inno-spectra.com/
+
+Savitzky, A., & Golay, M. J. E. (1964). Smoothing and differentiation of data by simplified least squares procedures. *Analytical Chemistry*, *36*(8), 1627–1639. https://doi.org/10.1021/ac60214a047
 
 Shafiin, W. N. S. S. W., Ablah, N. L., Fatihah, H. N. N., Alam, M. A., Ma’arup, R., Jahan, M. S., Mustafa, K. A., & Alias, N. (2020). Breeding strategies for enhancing nutrient content and quality in Cucurbitaceae: a review. International Journal of Vegetable Science, 27(5), 415–438. https://doi.org/10.1080/19315260.2020.1833125
 
