@@ -6,6 +6,7 @@ editor: visual
 editor_options: 
   chunk_output_type: console
 ---
+
 ```{r, include=FALSE}
 library(formatR)
 
@@ -40,7 +41,7 @@ Spectral data was collected with the NIR-S-G1 reflective spectrometer from InnoS
 
 *IV. Pre-treatment and Model Construction*
 
-All analyses were performed using R stastical software (v.4.5.3; R Core Team 2026). Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* and *flextable.*
+All analyses were performed using R stastical software (v.4.5.3; R Core Team 2026). Collected data is managed and cleaned using the *tidyverse* suite of packages (v.2.0.0; Wickham et al., 2023) in RStudio, specifically *dplyr*. Data is reformatted to be in a long, "tidy" format for ease of anaysis. Processing and pre-treatment of spectral data is performed using the *waves* package, as well as model construction according to the partial least squares regression method. The *waves* package include multiple methods for spectral pretreatment, including standard normal variate, first and second derivative, Savitzky-Golay filter, gap-segment derivative, and several paired treatment methods of these (v.2.0; Hershberger et al., 2021). Visualization is performed using *ggplot2* (v.2.0.0; Wickham et al., 2023) and *flextable* (v.0.10.6.010; Gohel, 2026).
 
 ### Results
 
@@ -105,8 +106,6 @@ plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
 
 ```
 
-
-
 ```{r, check for outliers and join replicates, include = FALSE}
 
 #check for and remove outliers 
@@ -164,6 +163,7 @@ model_summary <- as.data.frame(results$summary.model.performance)
 RMSEp <- print(results$model.performance[1, 3])
 #average predictive ability within 0.43 g dm (not terrible i guess)
 ```
+
 ```{r, echo = FALSE}
 #| label: tbl_model_untreated
 #| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the mean, standard deviation, and mode of the root mean squared error of prediction (RMSEp), squared Pearson's correlation between predicted and observed test set values (R2p), ratio of standard deviation of observed test values to RMSEP (RPD), ratio of performance to interquartile difference (RPIQ), concordance correlation coefficient (CCC), average difference between predicted and observed values (bias), standard error of prediction (SEP), root mean squared error of cross-validation (RMSEcv), coefficient of multiple determination of cross-validation for PLSR models (R2cv), and squared Spearman's rank correlation between predicted and observed test set values (R2sp)."
@@ -196,7 +196,6 @@ aggregated_training %>%
 
 
 ```
-
 
 ```{r, select pretreatment plots, echo = FALSE}
 #| label: fig-treatments
@@ -300,7 +299,6 @@ flextable(results_snv)%>%
   fit_to_width(max_width = 6)
 ```
 
-
 ```{r, generating preditions, include=FALSE}
 
 #pretreat prediction dataset with best pretreatment
@@ -366,31 +364,28 @@ par(mfrow = c(2,2))
 plot(lm_0)
 ```
 
-
-
-
-
 ### Discussion
 
 ### References
 
-Abrahamsson, C., Löwgren, A., Strömdahl, B., Svensson, T., Andersson-Engels, S., Johansson, J., & Folestad, S. (2005). Scatter Correction of Transmission Near-Infrared Spectra by Photon Migration data: Quantitative Analysis of Solids. Applied Spectroscopy, 59(11), 1381–1387. https://doi.org/10.1366/000370205774783269 
+Abrahamsson, C., Löwgren, A., Strömdahl, B., Svensson, T., Andersson-Engels, S., Johansson, J., & Folestad, S. (2005). Scatter Correction of Transmission Near-Infrared Spectra by Photon Migration data: Quantitative Analysis of Solids. Applied Spectroscopy, 59(11), 1381–1387. https://doi.org/10.1366/000370205774783269
 
-Chen, X., Xie, Z., Tauler, R., He, Y., Nie, P., Peng, Y., Shu, L., Ali, S., Huang, G., Shi, W., Chen, X., & Yuan, L. (2025). An automated preprocessing framework for near infrared spectroscopic data. Chemometrics and Intelligent Laboratory Systems, 267, 105542. https://doi.org/10.1016/j.chemolab.2025.105542 
+Chen, X., Xie, Z., Tauler, R., He, Y., Nie, P., Peng, Y., Shu, L., Ali, S., Huang, G., Shi, W., Chen, X., & Yuan, L. (2025). An automated preprocessing framework for near infrared spectroscopic data. Chemometrics and Intelligent Laboratory Systems, 267, 105542. https://doi.org/10.1016/j.chemolab.2025.105542
 
-Hershberger, J. (2020). waves: Vis-NIR Spectral Analysis Wrapper [Dataset]. https://doi.org/10.32614/cran.package.waves 
+Gohel D, Skintzos P (2026). *flextable: Functions for Tabular Reporting*. R package version 0.10.6.010, <https://github.com/davidgohel/flextable>.
+
+Hershberger, J. (2020). waves: Vis-NIR Spectral Analysis Wrapper \[Dataset\]. https://doi.org/10.32614/cran.package.waves
 
 Loy, J. B. (2004). Morpho-Physiological aspects of productivity and quality in squash and pumpkins (Cucurbitaspp.). Critical Reviews in Plant Sciences, 23(4), 337–363. https://doi.org/10.1080/07352680490490733
 
-Martínez-Valdivieso, D., Font, R., Blanco-Díaz, M. T., 
-Moreno-Rojas, J. M., Gómez, P., Alonso-Moraga, Á., & Del Río-Celestino, M. (2014). Application of near-infrared reflectance spectroscopy for predicting carotenoid content in summer squash fruit. Computers and Electronics in Agriculture, 108, 71–79. https://doi.org/10.1016/j.compag.2014.07.003 
+Martínez-Valdivieso, D., Font, R., Blanco-Díaz, M. T., Moreno-Rojas, J. M., Gómez, P., Alonso-Moraga, Á., & Del Río-Celestino, M. (2014). Application of near-infrared reflectance spectroscopy for predicting carotenoid content in summer squash fruit. Computers and Electronics in Agriculture, 108, 71–79. https://doi.org/10.1016/j.compag.2014.07.003
 
-Mishra, P., Roger, J. M., Rutledge, D. N., & Woltering, E. (2020). SPORT pre-processing can improve near-infrared quality prediction models for fresh fruits and agro-materials. Postharvest Biology and Technology, 168, 111271. https://doi.org/10.1016/j.postharvbio.2020.111271 
+Mishra, P., Roger, J. M., Rutledge, D. N., & Woltering, E. (2020). SPORT pre-processing can improve near-infrared quality prediction models for fresh fruits and agro-materials. Postharvest Biology and Technology, 168, 111271. https://doi.org/10.1016/j.postharvbio.2020.111271
 
-NIRScan I. C. S. 、. S. (2024, December 5). InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP spectrometer, NIRScan. InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP Spectrometer, NIRScan. https://www.inno-spectra.com/ 
+NIRScan I. C. S. 、. S. (2024, December 5). InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP spectrometer, NIRScan. InnoSpectra Corporation-Near-Infrared Spectrometer 、DLP Spectrometer, NIRScan. https://www.inno-spectra.com/
 
-Shafiin, W. N. S. S. W., Ablah, N. L., Fatihah, H. N. N., Alam, M. A., Ma’arup, R., Jahan, M. S., Mustafa, K. A., & Alias, N. (2020). Breeding strategies for enhancing nutrient content and quality in Cucurbitaceae: a review. International Journal of Vegetable Science, 27(5), 415–438. https://doi.org/10.1080/19315260.2020.1833125 
+Shafiin, W. N. S. S. W., Ablah, N. L., Fatihah, H. N. N., Alam, M. A., Ma’arup, R., Jahan, M. S., Mustafa, K. A., & Alias, N. (2020). Breeding strategies for enhancing nutrient content and quality in Cucurbitaceae: a review. International Journal of Vegetable Science, 27(5), 415–438. https://doi.org/10.1080/19315260.2020.1833125
 
-Wehner, T. C., Naegele, R. P., Myers, J. R., Dhillon, N. P., & Crosby, K. (2020). CuCurbits, 2nd Edition. CABI. 
+Wehner, T. C., Naegele, R. P., Myers, J. R., Dhillon, N. P., & Crosby, K. (2020). CuCurbits, 2nd Edition. CABI.
 
 Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T., Miller, E., Bache, S., Müller, K., Ooms, J., Robinson, D., Seidel, D., Spinu, V., . . . Yutani, H. (2019). Welcome to the Tidyverse. The Journal of Open Source Software, 4(43), 1686. https://doi.org/10.21105/joss.01686
