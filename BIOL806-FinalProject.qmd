@@ -330,22 +330,31 @@ flextable(results_snv)%>%
   fit_to_width(max_width = 6)
 ```
 
-\[results for scatter plot\]
+```{r, linear model 0, include = FALSE}
 
-```{r, plot predictions, echo = FALSE, message=FALSE}
-#| label: fig-pred_obs
-#| fig-cap: "Observed percent dry matter values plotted against predicted values after SNV pretreatment."
-#| fig-pos: H
 overall_range <- c(min(c(pretreated_values$reference, predicted_values)), 
                    max(c(pretreated_values$reference, predicted_values)))
 
 observed_predicted <- cbind(unique.id = pretreated_values$unique.id, 
-      observed = pretreated_values$reference, 
-      predicted = predicted_values) %>%
+                            observed = pretreated_values$reference, 
+                            predicted = predicted_values) %>%
   as_tibble() %>%
   mutate(observed = as.numeric(observed), 
          predicted = as.numeric(predicted)) %>%
   mutate(diff = predicted-observed)
+
+
+lm_0 <- lm(predicted ~ observed, observed_predicted)
+summary(lm_0)
+
+```
+
+@fig-pred_obs denotes the relationship between observed percent dry matter in the training population and the predicted values from the SNV-treated model. Linear regression analysis revealed a slope of `r round(lm_0$coefficients["observed"], 3)`with and R~2~ of `r round(summary(lm_0)$r.squared, 3)`.
+
+```{r, plot predictions, echo = FALSE, message=FALSE}
+#| label: fig-pred_obs
+#| fig-cap: "Observed percent dry matter values plotted against predicted values after SNV pretreatment. The line best fit of the regression is indicated by the orange line."
+#| fig-pos: H
   
 ggplot(observed_predicted, aes(x = observed, y = predicted)) +
   geom_smooth(method = lm, colour = '#EB8602')+
@@ -359,16 +368,6 @@ ggplot(observed_predicted, aes(x = observed, y = predicted)) +
        y = 'Predicted') +
   theme_bw()
 
-```
-
-```{r, linear model 0, include = FALSE}
-
-lm_0 <- lm(predicted ~ observed, observed_predicted)
-summary(lm_0)
-
-
-par(mfrow = c(2,2))
-plot(lm_0)
 ```
 
 ### Discussion
