@@ -130,6 +130,7 @@ results <- aggregated_training %>%
     tune.length = 3, 
     num.iterations = 3, 
     pretreatment = 1)
+  
 
 ```
 
@@ -143,7 +144,8 @@ results_untreated_raw <- as.data.frame(results$summary.model.performance)
 results_untreated <- results_untreated_raw %>%
   select(SummaryType:R2sp) %>%
   mutate(ModelType = NULL) %>%
-  rename(' ' = "SummaryType")
+  rename(' ' = "SummaryType")%>%
+  mutate(across(c(RMSEp:R2sp), round, 3))
 
 
 model_summary <- as.data.frame(results$summary.model.performance)
@@ -197,7 +199,8 @@ bestmodel_wide <- model.to.save$best.model.stats %>%
            sep = '_') %>%
   pivot_wider(id_cols = c(Pretreatment, summary_type), 
               names_from = statistic, 
-              values_from = value)
+              values_from = value)%>%
+  mutate(across(c(RMSEp:R2sp), round, 3))
 
 results_snv <- bestmodel_wide %>%
   select(summary_type:R2sp) %>%
@@ -239,9 +242,9 @@ prediction_test <- spectacles::postResampleSpectro(pred = predicted_values,
   as.data.frame()
 ```
 
-The raw spectra of mesocarp samples from a subset of the training data are presented in @fig-untreated-spectra. The measurements range from around 900-1,700 nm. Light scattering is often most prevalent at shorter wavelengths (Abrahammson et al., 2005), which is visible in the 1,000-1,100 nm range of the spectra. @tbl-model-untreated provides performance statistics of the PLSR model constructed with untreated spectral data with percent dry matter reference values. The resulting RMSE~p~ value is `r model_summary[1, 3]`, indicating an average prediction error of 2.47% dry matter in this model. The associated R^2^~p~ `r model_summary[1, 4]`.
+The raw spectra of mesocarp samples from a subset of the training data are presented in @fig-untreated-spectra. The measurements range from around 900-1,700 nm. Light scattering is often most prevalent at shorter wavelengths (Abrahammson et al., 2005), which is visible in the 1,000-1,100 nm range of the spectra. @tbl-model-untreated provides performance statistics of the PLSR model constructed with untreated spectral data with percent dry matter reference values. The resulting RMSE~p~ value indicated an average prediction error of `r results_untreated[1, 2]`% dry matter in this model. The associated R^2^~p~ was `r results_untreated[1, 3]` with a concordance correlation of `r results_untreated[1, 6]`.
 
-Various model pre-treatments were applied to raw spectra for model improvement. Of these treatments, SNV and SNV+SG \[ @fig-treatments \] stood out as visually reducing light scattering effects. The predictive abilities of these models were tested against one another, resulting in the selection of SNV as the best model. @tbl-model-treated highlights the performance of this model with an RMSE~p~ of `r results_snv[1, 2]` and an R~2~ of `r results_snv[1, 3]`.
+Of the evaluated pre-treatments, SNV and SNV+SG \[ @fig-treatments \] stood out as visually reducing light scattering effects in the 1,000-1,100 nm range. The predictive abilities of these models were tested against one another, resulting in the selection of SNV as the best model. @tbl-model-treated highlights the performance of this model with a `r round(((results_untreated[1,2]-results_snv[1,2])/results_untreated[1,2])*100, 2)`% decrease in RMSE~p~ and a `r round(((results_snv[1,3]-results_untreated[1,3])/results_untreated[1,3])*100, 2)`% increase in R^2^~p~. Concordance correlation also increased by `r round(((results_snv[1,6]-results_untreated[1,6])/results_untreated[1,6])*100, 2)`%.
 
 ```{r, plot spectra, echo=FALSE}
 #| label: fig-untreated-spectra
@@ -253,6 +256,7 @@ plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
              detect.outliers = FALSE, 
              color = '#EB8602')+
   theme_bw()
+
 
 ```
 
