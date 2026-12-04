@@ -17,7 +17,7 @@ knitr::opts_chunk$set(echo = TRUE,tidy.opts=list(width.cutoff=30), tidy=TRUE)
 
 ### Introduction
 
-The family Cucurbitaceae is an agronomically important class of crops that includes cucumber (Cucumis sativus), melon (Cucumis melo), watermelon (Citrullus lanatus), and pumpkins/squash (Cucurbita spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species Cucurbita pepo, Cucurbita moschata, and Cucurbita maxima. C. pepo includes highly cultivated subspecies. C. pepo subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas C. pepo subsp. ovifera describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2004).
+The family Cucurbitaceae is an agronomically important class of crops that includes cucumber (*Cucumis sativus*), melon (*Cucumis melo*), watermelon (*Citrullus lanatus*), and pumpkins/squash (*Cucurbita* spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species *Cucurbita pep*o, *Cucurbita moschata*, and *Cucurbita maxima*. *C. pepo* includes highly cultivated subspecies. *C. pepo* subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas *C. pepo* subsp. *ovifera* describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2004).
 
 Due to vining growth habit, dense canopy, and large fruit size, Cucurbit crops require significant space and labor for production and breeding efforts (Loy 2004). Obtaining phenotypic data for conventional breeding programs is often time-consuming, laborious, and expensive for these reasons, resulting in slow rates of genetic gain. Modernized breeding program have incorporated nonconventional breeding methods, such as marker-assisted selection (MAS) and quantitative trait loci (QTL) mapping, to increase selection efficiency; however, phenotypic measurements remain a bottleneck in this process (Shafiin et al. 2020).
 
@@ -147,32 +147,8 @@ results_untreated <- results_untreated_raw %>%
 
 
 model_summary <- as.data.frame(results$summary.model.performance)
-#make into pretty table probably
-
-```
-
-The raw spectra of mesocarp samples from a subset of the training data are presented in @fig-untreated-spectra. The measurements range from around 900-1,700 nm. Light scattering is often most prevalent at shorter wavelengths (Abrahammson et al., 2005), which is visible in the 1,000-1,100 nm range of the spectra. @tbl-model-untreated provides performance statistics of the PLSR model constructed with untreated spectral data with percent dry matter reference values. The resulting RMSE~p~ value is `r model_summary[1, 3]`, indicating an average prediction error of 2.47% dry matter in this model. The associated R^2^~p~ `r model_summary[1, 4]`.
-
-```{r, plot spectra, echo=FALSE}
-#| label: fig-untreated-spectra
-#| fig-cap: "Plotted spectral curves of 50 samples measured at wavelengths 900-1,700 nm."
-
-plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
-             num.col.before.spectra = 1, 
-             detect.outliers = FALSE, 
-             color = '#EB8602')+
-  theme_bw()
-
-```
-
-```{r, echo = FALSE}
-#| label: tbl-model-untreated
-#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the mean, standard deviation, and mode of the root mean squared error of prediction (RMSE~p~), squared Pearson's correlation between predicted and observed test set values (R^2^~p~), ratio of standard deviation of observed test values to RMSEP (RPD), ratio of performance to interquartile difference (RPIQ), concordance correlation coefficient (CCC), average difference between predicted and observed values (bias), standard error of prediction (SEP), root mean squared error of cross-validation (RMSE~cv~), coefficient of multiple determination of cross-validation for PLSR models (R2~cv~), and squared Spearman's rank correlation between predicted and observed test set values (R^2^~sp~)."
 
 
-flextable(results_untreated) %>%
-  colformat_double(digits = 3) %>%
-  fit_to_width(max_width = 6)
 ```
 
 ```{r, pretreatment plots, include=FALSE}
@@ -194,8 +170,100 @@ aggregated_training %>%
        x = 'Wavelength', 
        y = 'Spectral Value') +
   facet_wrap(~pretreatment, scale = 'free')
+```
+
+```{r, select models to save, include=FALSE}
+#save model to use for later predictions
+model.to.save <- aggregated_training %>%
+  select(unique.id, reference, starts_with('X')) %>%
+  na.omit() %>%
+  save_model (
+    df = .,
+    write.model = FALSE,
+    pretreatment = c(1, 2, 8), 
+    tune.length = 3, 
+    num.iterations = 2, 
+    verbose = FALSE
+  )
+summary(model.to.save$best.model)
+
+#look at best model in an easy to read way
+bestmodel_wide <- model.to.save$best.model.stats %>%
+  gather(key = 'statistic', 
+         value = 'value', 
+         RMSEp_mean:best.mtry_mode) %>%
+  separate(statistic, 
+           into = c('statistic', 'summary_type'), 
+           sep = '_') %>%
+  pivot_wider(id_cols = c(Pretreatment, summary_type), 
+              names_from = statistic, 
+              values_from = value)
+
+results_snv <- bestmodel_wide %>%
+  select(summary_type:R2sp) %>%
+  rename(" " = summary_type)
+
+```
+
+```{r, generating preditions, include=FALSE}
 
 
+#which is the best pretreatment??
+best_pretreat_name <-model.to.save$best.model.stats$Pretreatment #SNV
+best_pretreat_num <- match(best_pretreat_name,  #number 2
+                           c("Raw_data", "SNV", 'SNV1D', 'SNV2D', 'D1', 
+                             'D2', 'SG', 'SNVSG', 'SGD1', 'SG.D1W5', 
+                             'SG.D1W11', 'SG.D2W5', 'SG.D2W11'))
+
+
+#pretreat prediction dataset with best pretreatment
+pretreated_values <- aggregated_prediction %>%
+  pretreat_spectra(pretreatment = best_pretreat_num)
+
+#make a matrix of spectral data for predictive data set
+pretreated_val_mx <- pretreated_values %>%
+  select(starts_with('X')) %>%
+  as.matrix()
+
+#pull best number of components for prediction
+best_ncomp <- model.to.save$best.model.stats$best.ncomp_mode
+
+#predict!!
+predicted_values <- as.numeric(predict(model.to.save$best.model, 
+                                       newdata = pretreated_val_mx, 
+                                       ncomp = best_ncomp)) 
+
+#test prediction
+prediction_test <- spectacles::postResampleSpectro(pred = predicted_values, 
+                                                   obs = pretreated_values$reference) %>%
+  as.data.frame()
+```
+
+The raw spectra of mesocarp samples from a subset of the training data are presented in @fig-untreated-spectra. The measurements range from around 900-1,700 nm. Light scattering is often most prevalent at shorter wavelengths (Abrahammson et al., 2005), which is visible in the 1,000-1,100 nm range of the spectra. @tbl-model-untreated provides performance statistics of the PLSR model constructed with untreated spectral data with percent dry matter reference values. The resulting RMSE~p~ value is `r model_summary[1, 3]`, indicating an average prediction error of 2.47% dry matter in this model. The associated R^2^~p~ `r model_summary[1, 4]`.
+
+Various model pre-treatments were applied to raw spectra for model improvement. Of these treatments, SNV and SNV+SG \[ @fig-treatments \] stood out as visually reducing light scattering effects. The predictive abilities of these models were tested against one another, resulting in the selection of SNV as the best model. @tbl-model-treated highlights the performance of this model with an RMSE~p~ of `r results_snv[1, 2]` and an R~2~ of `r results_snv[1, 3]`.
+
+```{r, plot spectra, echo=FALSE}
+#| label: fig-untreated-spectra
+#| fig-cap: "Plotted spectral curves of 50 samples measured at wavelengths 900-1,700 nm."
+#| fig-pos: H
+
+plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
+             num.col.before.spectra = 1, 
+             detect.outliers = FALSE, 
+             color = '#EB8602')+
+  theme_bw()
+
+```
+
+```{r, echo = FALSE}
+#| label: tbl-model-untreated
+#| tbl-cap: "Performance summary of a model trained on untreated spectral data over three iterations. Summary includes the mean, standard deviation, and mode of the root mean squared error of prediction (RMSE~p~), squared Pearson's correlation between predicted and observed test set values (R^2^~p~), ratio of standard deviation of observed test values to RMSEP (RPD), ratio of performance to interquartile difference (RPIQ), concordance correlation coefficient (CCC), average difference between predicted and observed values (bias), standard error of prediction (SEP), root mean squared error of cross-validation (RMSE~cv~), coefficient of multiple determination of cross-validation for PLSR models (R2~cv~), and squared Spearman's rank correlation between predicted and observed test set values (R^2^~sp~)."
+#| tbl-pos: H
+
+flextable(results_untreated) %>%
+  colformat_double(digits = 3) %>%
+  fit_to_width(max_width = 6)
 ```
 
 ```{r, select pretreatment plots, echo = FALSE}
@@ -247,52 +315,10 @@ aggregated_training %>%
 
 ```
 
-```{r, select models to save, include=FALSE}
-#save model to use for later predictions
-model.to.save <- aggregated_training %>%
-  select(unique.id, reference, starts_with('X')) %>%
-  na.omit() %>%
-  save_model (
-    df = .,
-    write.model = FALSE,
-    pretreatment = c(1, 2, 8), 
-    tune.length = 3, 
-    num.iterations = 2, 
-    verbose = FALSE
-  )
-summary(model.to.save$best.model)
-
-#look at best model in an easy to read way
-bestmodel_wide <- model.to.save$best.model.stats %>%
-  gather(key = 'statistic', 
-         value = 'value', 
-         RMSEp_mean:best.mtry_mode) %>%
-  separate(statistic, 
-           into = c('statistic', 'summary_type'), 
-           sep = '_') %>%
-  pivot_wider(id_cols = c(Pretreatment, summary_type), 
-              names_from = statistic, 
-              values_from = value)
-
-
-```
-
 ```{r, echo = FALSE}
 #| label: tbl-model-treated
 #| tbl-cap: "Performance summary of a model trained on SNV treated spectral data. Summary includes mean, standard deviation, and mode of RMSep, R2p, RPD, RPIQ, CCC, bias, SEP, RMSEcv, R2cv, and R2sp."
 
-
-#which is the best pretreatment??
-best_pretreat_name <-model.to.save$best.model.stats$Pretreatment #SNV
-best_pretreat_num <- match(best_pretreat_name,  #number 2
-                           c("Raw_data", "SNV", 'SNV1D', 'SNV2D', 'D1', 
-                             'D2', 'SG', 'SNVSG', 'SGD1', 'SG.D1W5', 
-                             'SG.D1W11', 'SG.D2W5', 'SG.D2W11'))
-
-
-results_snv <- bestmodel_wide %>%
-  select(summary_type:R2sp) %>%
-  rename(" " = summary_type)
 
 view(results_snv)
 flextable(results_snv)%>%
@@ -300,31 +326,7 @@ flextable(results_snv)%>%
   fit_to_width(max_width = 6)
 ```
 
-```{r, generating preditions, include=FALSE}
-
-#pretreat prediction dataset with best pretreatment
-pretreated_values <- aggregated_prediction %>%
-   pretreat_spectra(pretreatment = best_pretreat_num)
-
-#make a matrix of spectral data for predictive data set
-pretreated_val_mx <- pretreated_values %>%
-  select(starts_with('X')) %>%
-  as.matrix()
-
-#pull best number of components for prediction
-best_ncomp <- model.to.save$best.model.stats$best.ncomp_mode
-
-#predict!!
-predicted_values <- as.numeric(predict(model.to.save$best.model, 
-                                       newdata = pretreated_val_mx, 
-                                       ncomp = best_ncomp)) 
-
-#test prediction
-prediction_test <- spectacles::postResampleSpectro(pred = predicted_values, 
-obs = pretreated_values$reference) %>%
-  as.data.frame()
-
-```
+\[results for scatter plot\]
 
 ```{r, plot predictions, echo = FALSE, message=FALSE}
 #| label: fig-pred_obs
