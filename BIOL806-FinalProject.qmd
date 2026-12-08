@@ -208,7 +208,7 @@ results_snv <- bestmodel_wide %>%
 
 ```
 
-```{r, generating preditions, include=FALSE}
+```{r, generating predictions, include=FALSE}
 
 
 #which is the best pretreatment??
@@ -349,7 +349,7 @@ summary(lm_0)
 
 ```
 
-@fig-pred_obs denotes the relationship between observed percent dry matter in the training population and the predicted values from the SNV-treated model. Linear regression analysis revealed a slope of `r round(lm_0$coefficients["observed"], 3)`with and R~2~ of `r round(summary(lm_0)$r.squared, 3)`.
+@fig-pred_obs denotes the relationship between observed percent dry matter in the training population and the predicted values from the SNV-treated model. Linear regression analysis revealed a slope of `r round(lm_0$coefficients["observed"], 3)` with and R~2~ of `r round(summary(lm_0)$r.squared, 3)`.
 
 ```{r, plot predictions, echo = FALSE, message=FALSE}
 #| label: fig-pred_obs
@@ -372,9 +372,17 @@ ggplot(observed_predicted, aes(x = observed, y = predicted)) +
 
 ### Discussion
 
+The application of the single normal variate pre-treatment results in a clear improvement of model performance. R^2^~p~ values between raw and SNV treated models exhibit a `r round(((results_snv[1,3]-results_untreated[1,3])/results_untreated[1,3])*100, 2)`% increase, supporting the proposed benefit of pretreating spectra for predictive models; however, a final R^2^~p~ of `r round((results_snv[1,3]), 2)` falls below the recommended range for this measure. Documentation of the *waves* package tested the model efficacy of predicting root dry matter content in cassava. Of the created models, SG and SNV treatments produced the highest predictive ability with R^2^~p~ values of 0.86 and 0.84, respectively (Hershberger et al., 2021). Similarly, the root mean error of prediction (RMSE~p~) and concordance correlation (CCC) improved with the implementation of scattering correction. The SNV-treated RMSE~p~ denotes an error of `r round(results_snv[1, 2], 2)`% dry matter. With dry matter content in the observation data set falling as low as `r min(training_clean$reference)`, this measure signals significant room for improvement. The CCC indicates the level of agreement between two variable on a scale of 0 to 1, and a final value of `r round(results_snv[1, 6], 2)` signifies moderate agreement, whereas strong agreement would be indicated by values greater than 0.9. \`
+
+The linear relationship between predicted and observed values pictured in @fig-pred_obs visualizes both the ideal and calculated regression lines. A slope of 1 would indicate perfect prediction ability of the model, whereas the observed relationship indicates a `r round(lm_0$coefficients["observed"], 3)` unit increase in predicted dry matter content for every one unit increase in observed dry matter content.
+
+Predictive ability could be further improved with a larger training population, as the dataset used in this analysis includes only 612 fruits from a singular population and harvest. The literature describing machine-learning for predicting plant composition recommend including training data from multiple species, environments, and maturities for optimal predictive ability (Arojju et al., 2005). Further analysis of the described methods may include a wide variety of Cucurbit crops in the training population to continue to improve the efficacy of this method.
+
 ### References
 
 Abrahamsson, C., Löwgren, A., Strömdahl, B., Svensson, T., Andersson-Engels, S., Johansson, J., & Folestad, S. (2005). Scatter Correction of Transmission Near-Infrared Spectra by Photon Migration data: Quantitative Analysis of Solids. Applied Spectroscopy, 59(11), 1381–1387. https://doi.org/10.1366/000370205774783269
+
+Arojju, S. K., Cao, M., Trolove, M., Barrett, B. A., Inch, C., Eady, C., Stewart, A., & Faville, M. J. (2020). Multi-Trait genomic prediction improves predictive ability for dry matter yield and Water-Soluble carbohydrates in perennial ryegrass. *Frontiers in Plant Science*, *11*, 1197. https://doi.org/10.3389/fpls.2020.01197
 
 Barnes, R. J., Dhanoa, M. S., & Lister, S. J. (1989). Standard Normal Variate Transformation and De-Trending of Near-Infrared Diffuse Reflectance Spectra. *Applied Spectroscopy*, *43*(5), 772–777. https://doi.org/10.1366/0003702894202201
 
