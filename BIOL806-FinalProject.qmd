@@ -1,8 +1,9 @@
 ---
 title: "Predicting quality traits of winter squash using near-infrared spectropscopy (NIRs) under contrasting pretreatment methods"
 author: "Mia Eschman"
+github: 'https://github.com/miaeschman/BIOL806.git'
 format: pdf
-editor: visual
+editor: visual 
 editor_options: 
   chunk_output_type: console
 ---
@@ -15,9 +16,11 @@ knitr::opts_chunk$set(echo = TRUE,tidy.opts=list(width.cutoff=30), tidy=TRUE)
 
 ### Abstract
 
+*Cucurbitacea* is a plant family containing many agronomically important crops, including melons, pumpkins, and squash. Due to their large size and vining growth habit, breeding efforts in these areas are greatly hindered by large space and labor requirements. To overcome these challenges, growers have implemented nonconventional methods for measuring phenotypes and selecting breeding material, include genomic selection, trait loci mapping, and less invasive methods for flesh quality quantification. Rising in popularity, near-infrared spectroscopy (NIRs) has been used to predict fruit composition in terms of quality traits, specifically sugar content, pigment concentration, and dry matter content. This study aims to generate a predictive model for percent dry matter content in acorn squash, comparing the efficacy of raw spectra and light-scattering corrected spectra as model training data. It was found that the single normal variate pre-treatment method improved the model by the greatest margin compared to the other twelve methods tested, though a larger training population is needed to generate more accurate predictive capabilities.
+
 ### Introduction
 
-The family Cucurbitaceae is an agronomically important class of crops that includes cucumber (*Cucumis sativus*), melon (*Cucumis melo*), watermelon (*Citrullus lanatus*), and pumpkins/squash (*Cucurbita* spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species *Cucurbita pep*o, *Cucurbita moschata*, and *Cucurbita maxima*. *C. pepo* includes highly cultivated subspecies. *C. pepo* subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas *C. pepo* subsp. *ovifera* describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2004).
+The family *Cucurbitaceae* is an agronomically important class of crops that includes cucumber (*Cucumis sativus*), melon (*Cucumis melo*), watermelon (*Citrullus lanatus*), and pumpkins/squash (*Cucurbita* spp.). According to FAO data, an 2.3 million hectares of pumpkin and squash were grown in 2024, producing over 34.6 million tonnes. The terms "pumpkin" and "squash" are used to refer to the species *Cucurbita pep*o, *Cucurbita moschata*, and *Cucurbita maxima*. *C. pepo* includes highly cultivated subspecies. *C. pepo* subsp. pepo includes field pumpkins, zucchinis, and spaghetti squash, whereas *C. pepo* subsp. *ovifera* describes crookneck and straightneck (summer) squash and acorn squash (Wehner et al. 2020; Loy 2004).
 
 Due to vining growth habit, dense canopy, and large fruit size, Cucurbit crops require significant space and labor for production and breeding efforts (Loy 2004). Obtaining phenotypic data for conventional breeding programs is often time-consuming, laborious, and expensive for these reasons, resulting in slow rates of genetic gain. Modernized breeding program have incorporated nonconventional breeding methods, such as marker-assisted selection (MAS) and quantitative trait loci (QTL) mapping, to increase selection efficiency; however, phenotypic measurements remain a bottleneck in this process (Shafiin et al. 2020).
 
@@ -268,6 +271,7 @@ plot_spectra(training_clean[1:50, ], #select first 50 rows (all columns)
 flextable(results_untreated) %>%
   colformat_double(digits = 3) %>%
   fit_to_width(max_width = 6)
+
 ```
 
 ```{r, select pretreatment plots, echo = FALSE}
@@ -372,11 +376,13 @@ ggplot(observed_predicted, aes(x = observed, y = predicted)) +
 
 ### Discussion
 
-The application of the single normal variate pre-treatment results in a clear improvement of model performance. R^2^~p~ values between raw and SNV treated models exhibit a `r round(((results_snv[1,3]-results_untreated[1,3])/results_untreated[1,3])*100, 2)`% increase, supporting the proposed benefit of pretreating spectra for predictive models; however, a final R^2^~p~ of `r round((results_snv[1,3]), 2)` falls below the recommended range for this measure. Documentation of the *waves* package tested the model efficacy of predicting root dry matter content in cassava. Of the created models, SG and SNV treatments produced the highest predictive ability with R^2^~p~ values of 0.86 and 0.84, respectively (Hershberger et al., 2021). Similarly, the root mean error of prediction (RMSE~p~) and concordance correlation (CCC) improved with the implementation of scattering correction. The SNV-treated RMSE~p~ denotes an error of `r round(results_snv[1, 2], 2)`% dry matter. With dry matter content in the observation data set falling as low as `r min(training_clean$reference)`, this measure signals significant room for improvement. The CCC indicates the level of agreement between two variable on a scale of 0 to 1, and a final value of `r round(results_snv[1, 6], 2)` signifies moderate agreement, whereas strong agreement would be indicated by values greater than 0.9. \`
+The application of the single normal variate pre-treatment results in a clear improvement of model performance. R^2^~p~ values between raw and SNV treated models exhibit a `r round(((results_snv[1,3]-results_untreated[1,3])/results_untreated[1,3])*100, 2)`% increase, supporting the proposed benefit of pretreating spectra for predictive models; however, a final R^2^~p~ of `r round((results_snv[1,3]), 2)` falls below the recommended range for this measure. Documentation of the *waves* package tested the model efficacy of predicting root dry matter content in cassava. Of the created models, SG and SNV treatments produced the highest predictive ability with R^2^~p~ values of 0.86 and 0.84, respectively (Hershberger et al., 2021). Similarly, the root mean error of prediction (RMSE~p~) and concordance correlation (CCC) improved with the implementation of scattering correction. The SNV-treated RMSE~p~ denotes an error of `r round(results_snv[1, 2], 2)`% dry matter. With dry matter content in the observation data set falling as low as `r min(training_clean$reference)`, this measure signals significant room for improvement. The CCC indicates the level of agreement between two variable on a scale of 0 to 1, and a final value of `r round(results_snv[1, 6], 2)` signifies moderate agreement, whereas strong agreement would be indicated by values greater than 0.9.
 
 The linear relationship between predicted and observed values pictured in @fig-pred_obs visualizes both the ideal and calculated regression lines. A slope of 1 would indicate perfect prediction ability of the model, whereas the observed relationship indicates a `r round(lm_0$coefficients["observed"], 3)` unit increase in predicted dry matter content for every one unit increase in observed dry matter content.
 
 Predictive ability could be further improved with a larger training population, as the dataset used in this analysis includes only 612 fruits from a singular population and harvest. The literature describing machine-learning for predicting plant composition recommend including training data from multiple species, environments, and maturities for optimal predictive ability (Arojju et al., 2005). Further analysis of the described methods may include a wide variety of Cucurbit crops in the training population to continue to improve the efficacy of this method.
+
+Through these analyses, it is apparent that the application of spectral pre-treatment for light-scattering correction notably improves the predictive ability of PLSR models. Other factors that may alter efficacy are sample size and diversity, but the use of these models dictates the needed prediction capabilities. For ranking individuals by quality traits for phenotypic selection, a less accurate model built on a small training population may be sufficient. Larger, more diversified populations, however, should be used for applications requiring precise estimates.
 
 ### References
 
@@ -390,9 +396,9 @@ Chen, X., Xie, Z., Tauler, R., He, Y., Nie, P., Peng, Y., Shu, L., Ali, S., Huan
 
 Gohel, D., & Skintzos, P. (2026). *flextable: Functions for tabular reporting*. R package version 0.10.6.010, https://github.com/davidgohel/flextable.
 
-Hershberger, J. (2020). waves: Vis-NIR Spectral Analysis Wrapper \[Dataset\]. https://doi.org/10.32614/cran.package.waves
+Hershberger, J. (2020). waves: Vis-NIR Spectral Analysis Wrapper \[Dataset\]. https://doi.org/10.32614/cran.package.waves.
 
-Hershberger, J., Morales, N., Simoes, C. C., Ellerbrock, B., Bauchet, G., Mueller, L. A., & Gore, M. A. (2021). Making waves in Breedbase: An integrated spectral data storage and analysis pipeline for plant breeding programs. *The Plant Phenome Journal*, *4*(1), e20012. https://doi.org/10.1002/ppj2.20012
+Hershberger, J., Morales, N., Simoes, C. C., Ellerbrock, B., Bauchet, G., Mueller, L. A., & Gore, M. A. (2021). Making waves in Breedbase: An integrated spectral data storage and analysis pipeline for plant breeding programs. *The Plant Phenome Journal*, *4*(1), e20012. https://doi.org/10.1002/ppj2.20012.
 
 Loy, J. B. (2004). Morpho-Physiological aspects of productivity and quality in squash and pumpkins (Cucurbitaspp.). Critical Reviews in Plant Sciences, 23(4), 337–363. https://doi.org/10.1080/07352680490490733
 
